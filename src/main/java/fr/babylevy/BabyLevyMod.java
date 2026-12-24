@@ -1,62 +1,43 @@
-package fr.babylevy.client;
+package fr.babylevy;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import fr.babylevy.BabyLevyEntity;
-import fr.babylevy.BabyLevyMod;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import org.joml.Matrix4f;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.Item;
 
-public class BabyLevyRenderer extends EntityRenderer<BabyLevyEntity, EntityRenderState> {
+public class BabyLevyMod implements ModInitializer {
+    public static final String MOD_ID = "babylevy";
 
-    private static final Identifier TEXTURE =
-            Identifier.fromNamespaceAndPath(BabyLevyMod.MOD_ID, "textures/entity/baby_levy.png");
+    public static final ResourceKey<EntityType<?>> ENTITY_KEY =
+            ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(MOD_ID, "baby_levy"));
 
-    private static final float HEIGHT = 1.9f;
-    private static final float WIDTH = HEIGHT * 839f / 722f;
+    public static final EntityType<BabyLevyEntity> BABY_LEVY = Registry.register(
+            BuiltInRegistries.ENTITY_TYPE,
+            ENTITY_KEY,
+            EntityType.Builder.of(BabyLevyEntity::new, MobCategory.MONSTER)
+                    .sized(0.9f, 1.8f)
+                    .build(ENTITY_KEY));
 
-    public BabyLevyRenderer(EntityRendererProvider.Context context) {
-        super(context);
-        this.shadowRadius = 0.5f;
-    }
+    public static final ResourceKey<Item> EGG_KEY =
+            ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MOD_ID, "baby_levy_spawn_egg"));
+
+    public static final Item BABY_LEVY_EGG = Registry.register(
+            BuiltInRegistries.ITEM,
+            EGG_KEY,
+            new Item(new Item.Properties().setId(EGG_KEY).spawnEgg(BABY_LEVY)));
 
     @Override
-    public EntityRenderState createRenderState() {
-        return new EntityRenderState();
-    }
-
-    @Override
-    public void submit(EntityRenderState state, PoseStack poseStack,
-                       SubmitNodeCollector collector, CameraRenderState camera) {
-        poseStack.pushPose();
-
-        double dx = camera.pos.x - state.x;
-        double dz = camera.pos.z - state.z;
-        poseStack.mulPose(new Matrix4f().rotationY((float) Math.atan2(dx, dz)));
-
-        final int light = state.lightCoords;
-        final float half = WIDTH / 2f;
-        RenderType type = RenderTypes.entityCutout(TEXTURE);
-
-        collector.submitCustomGeometry(poseStack, type, (pose, consumer) -> {
-            consumer.addVertex(pose, -half, 0f, 0f).setColor(-1).setUv(0f, 1f)
-                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0f, 0f, 1f);
-            consumer.addVertex(pose, half, 0f, 0f).setColor(-1).setUv(1f, 1f)
-                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0f, 0f, 1f);
-            consumer.addVertex(pose, half, HEIGHT, 0f).setColor(-1).setUv(1f, 0f)
-                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0f, 0f, 1f);
-            consumer.addVertex(pose, -half, HEIGHT, 0f).setColor(-1).setUv(0f, 0f)
-                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0f, 0f, 1f);
-        });
-
-        poseStack.popPose();
-        super.submit(state, poseStack, collector, camera);
+    public void onInitialize() {
+        FabricDefaultAttributeRegistry.register(BABY_LEVY, BabyLevyEntity.createAttributes());
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS)
+                .register(entries -> entries.accept(BABY_LEVY_EGG));
     }
 }
