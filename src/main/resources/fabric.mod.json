@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "babylevy",
+  "version": "1.0.0",
+  "name": "Baby Levy",
+  "description": "Ajoute Baby Levy, un monstre 2D à 200 PV qui te court après.",
+  "authors": ["Toi"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["fr.babylevy.BabyLevyMod"],
+    "client": ["fr.babylevy.client.BabyLevyClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
